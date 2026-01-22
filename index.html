@@ -1,32 +1,354 @@
-鑫磊石材藝術整合企業社	應付帳款	160,111 	瀞川
-冠頂石材有限公司	應付帳款	497,683 	瀞川
-固壁寶企業有限公司	應付帳款	39,690 	瀞川
-捷絲磁磚有限公司	應付帳款	59,611 	瀞川
-永合勝建材有限公司	應付帳款	159,401 	瀞川
-台灣水泥股份有限公司高雄水泥製品廠台南分廠	應付帳款	23,750 	瀞川
-亞鼎營造有限公司	應付帳款	158,510 	瀞川
-亞鼎營造有限公司	應付帳款	5,816,920 	瀞川
-廣信生物科技有限公司	應付帳款	373,125 	長川
-亞鼎營造有限公司	應付帳款	35,108 	瀞川
-冠鼎盈工業股份有限公司	應付帳款	216,518 	瀞川
-台灣水泥股份有限公司高雄水泥製品廠台南分廠	應付帳款	39,750 	瀞川
-盈昌金屬建材行	應付帳款	974,886 	瀞川
-生原家電股份有限公司	應付帳款	659,484 	瀞川
-水湖建材行	應付帳款	25,725 	瀞川
-協樹興業有限公司	應付帳款	92,238 	瀞川
-金泰開發機電股份有限公司	應付帳款	178,336 	瀞川
-樂亦潔清潔有限公司	應付帳款	265,200 	瀞川
-高鼎企業行	應付帳款	20,720 	瀞川
-合慶鋁門窗行董博堯	應付帳款	12,600 	瀞川
-坤億建材有限公司	應付帳款	28,161 	瀞川
-致欣環保科技有限公司	應付帳款	96,600 	瀞川
-祥隆防水	應付帳款	993,100 	瀞川
-捷絲磁磚有限公司	應付帳款	4,190 	瀞川
-亞鼎營造有限公司	應付帳款	244,955 	瀞川
-亞鼎營造有限公司	應付帳款	188,860 	瀞川
-全聖鋐工程有限公司	應付帳款	490,344 	瀞川
-致欣環保科技有限公司	應付帳款	68,670 	瀞川
-亞東預拌混凝土股份有限公司台南廠	應付帳款	3,352,210 	瀞川
-朝盛鋼鐵有限公司	應付帳款	2,346,760 	瀞川
-廣信生物科技有限公司	應付帳款	1,141,314 	長川
-大翔貿易有限公司	應付帳款	242,632 	長川
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帳款彙整工具 - 北歐極簡版</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #F4F7F6;         /* 淺灰藍背景 */
+            --card-bg: #FFFFFF;          /* 卡片白 */
+            --text-main: #2C3E50;        /* 深灰藍文字 */
+            --text-sub: #7F8C8D;         /* 次要文字 */
+            --border-color: #E2E8F0;     /* 柔和邊框 */
+            
+            /* 按鈕色系 */
+            --btn-primary: #5D8AA8;      /* 霧霾藍 */
+            --btn-primary-hover: #4B708A;
+            --btn-success: #7CA982;      /* 鼠尾草綠 */
+            --btn-success-hover: #638C69;
+            --btn-clear: #E0E0E0;        /* 淺灰 */
+            --btn-clear-text: #666;
+            --btn-clear-hover: #D6D6D6;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+            border: 1px solid white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        p.hint {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            flex-grow: 1;
+            min-height: 350px;
+            padding: 15px;
+            box-sizing: border-box;
+            border: 2px solid var(--bg-color);
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 14px;
+            background-color: #FAFAFA;
+            color: #444;
+            resize: vertical;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        textarea:focus {
+            background-color: #fff;
+            border-color: var(--btn-primary);
+            box-shadow: 0 0 0 3px rgba(93, 138, 168, 0.1);
+        }
+
+        /* 按鈕群組 */
+        .btn-group {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px; /* 按鈕間距 */
+        }
+
+        button {
+            flex: 1; /* 關鍵設定：所有按鈕平均分配寬度 */
+            padding: 12px 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            white-space: nowrap; /* 防止文字換行 */
+        }
+
+        button.primary {
+            background-color: var(--btn-primary);
+            color: white;
+        }
+        button.primary:hover { background-color: var(--btn-primary-hover); transform: translateY(-1px); }
+
+        button.success {
+            background-color: var(--btn-success);
+            color: white;
+        }
+        button.success:hover { background-color: var(--btn-success-hover); transform: translateY(-1px); }
+
+        button.clear {
+            background-color: var(--btn-clear);
+            color: var(--btn-clear-text);
+        }
+        button.clear:hover { background-color: var(--btn-clear-hover); }
+
+        /* 結果區 */
+        #outputArea {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 600px;
+            padding-right: 5px;
+        }
+
+        #outputArea::-webkit-scrollbar { width: 6px; }
+        #outputArea::-webkit-scrollbar-thumb { background-color: #ddd; border-radius: 3px; }
+
+        .empty-state {
+            color: #BBB;
+            text-align: center;
+            padding-top: 100px;
+            font-weight: 300;
+        }
+
+        .group-section {
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+        }
+
+        .result-header {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: var(--btn-primary);
+            display: inline-block;
+            border-bottom: 2px solid rgba(93, 138, 168, 0.3);
+            padding-bottom: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        tr {
+            background-color: transparent;
+        }
+        
+        td {
+            padding: 10px 5px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 15px;
+        }
+
+        td.company-name {
+            color: #555;
+        }
+
+        td.amount-col {
+            text-align: right;
+            font-weight: 500;
+            color: #333;
+            font-family: monospace;
+            font-size: 16px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="panel">
+        <h2>原始資料</h2>
+        <p class="hint">貼上格式：廠商 / 科目 / 金額 / 群組</p>
+        <textarea id="inputText" placeholder="鑫磊石材藝術整合企業社	應付帳款	160,111 	長川
+冠頂石材有限公司	應付帳款	497,683 	瀞川..."></textarea>
+        
+        <div class="btn-group">
+            <button class="primary" onclick="processData()">整理資料</button>
+            <button class="success" onclick="exportToExcel()" id="exportBtn" style="display:none;">匯出 Excel</button>
+            <button class="clear" onclick="clearData()">清除</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>整理結果</h2>
+        <div id="outputArea">
+            <div class="empty-state">等待輸入資料...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let groupedData = {};
+
+    function processData() {
+        const input = document.getElementById('inputText').value.trim();
+        const outputDiv = document.getElementById('outputArea');
+        const exportBtn = document.getElementById('exportBtn');
+
+        if (!input) {
+            alert("請先在左側輸入資料！");
+            return;
+        }
+
+        const lines = input.split('\n');
+        groupedData = {}; 
+
+        lines.forEach(line => {
+            line = line.trim();
+            if (!line) return;
+
+            const parts = line.split(/[ \t]+/);
+            
+            if (parts.length >= 4) {
+                const company = parts[0].trim();
+                const type = parts[1].trim(); 
+                let amountStr = parts[2].trim();
+                const group = parts[3].trim(); 
+
+                const amount = parseFloat(amountStr.replace(/,/g, ''));
+
+                if (!isNaN(amount) && group) {
+                    if (!groupedData[group]) {
+                        groupedData[group] = {
+                            type: type,
+                            items: new Map()
+                        };
+                    }
+
+                    const currentItems = groupedData[group].items;
+                    if (currentItems.has(company)) {
+                        currentItems.set(company, currentItems.get(company) + amount);
+                    } else {
+                        currentItems.set(company, amount);
+                    }
+                }
+            }
+        });
+
+        const groups = Object.keys(groupedData);
+        
+        if (groups.length === 0) {
+            outputDiv.innerHTML = '<div class="empty-state">無法識別資料格式，請檢查</div>';
+            exportBtn.style.display = 'none';
+            return;
+        }
+
+        outputDiv.innerHTML = ""; 
+
+        groups.forEach(groupName => {
+            const groupInfo = groupedData[groupName];
+            const title = `${groupName}-${groupInfo.type}`;
+            
+            let sectionHtml = `
+                <div class="group-section">
+                    <div class="result-header">${title}</div>
+                    <table>
+                        <tbody>
+            `;
+
+            groupInfo.items.forEach((total, company) => {
+                sectionHtml += `
+                    <tr>
+                        <td class="company-name">${company}</td>
+                        <td class="amount-col">${total.toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+
+            sectionHtml += `</tbody></table></div>`;
+            outputDiv.innerHTML += sectionHtml;
+        });
+
+        exportBtn.style.display = 'block';
+    }
+
+    function clearData() {
+        document.getElementById('inputText').value = '';
+        document.getElementById('outputArea').innerHTML = '<div class="empty-state">資料已清除</div>';
+        document.getElementById('exportBtn').style.display = 'none';
+        groupedData = {};
+    }
+
+    function exportToExcel() {
+        const groups = Object.keys(groupedData);
+        if (groups.length === 0) return;
+
+        const wsData = [];
+
+        groups.forEach((groupName, index) => {
+            const groupInfo = groupedData[groupName];
+            const title = `${groupName}-${groupInfo.type}`;
+
+            wsData.push([title]); 
+            
+            groupInfo.items.forEach((total, company) => {
+                wsData.push([company, total]); 
+            });
+
+            if (index < groups.length - 1) {
+                wsData.push(["", ""]); 
+            }
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+        ws['!cols'] = [
+            { wch: 40 }, 
+            { wch: 15 }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "帳款總表");
+        
+        const now = new Date();
+        const timeStr = `${now.getMonth()+1}月${now.getDate()}日`;
+        XLSX.writeFile(wb, `帳款整理_${timeStr}.xlsx`);
+    }
+</script>
+
+</body>
+</html>
